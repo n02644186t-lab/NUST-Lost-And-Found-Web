@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card-clean p-4 mb-4">
+    <h3 class="text-nust fw-bold mb-3">Search &amp; Browse Campus Items</h3>
+    <form method="GET" class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ request.args.get('q', '') }}" class="form-control" placeholder="Search item name or brand...">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                    <option value="{{ c }}" {% if request.args.get('category') == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="location" class="form-select">
+                <option value="">All Locations</option>
+                {% for loc in locations %}
+                    <option value="{{ loc }}" {% if request.args.get('location') == loc %}selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-nust w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <h4 class="text-nust fw-bold mb-3">Found Items ({{ found_items|length }})</h4>
+        {% for item in found_items %}
+            <div class="card-clean p-3 mb-3">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">{{ item.item_name }} <small class="text-muted">({{ item.brand }} {{ item.model }})</small></h5>
+                    <span class="badge bg-primary">{{ item.status }}</span>
+                </div>
+                <p class="small text-muted mb-2">{{ item.report_code }} &bull; {{ item.category }} &bull; Found at {{ item.location }} on {{ item.date_found }}</p>
+                <p class="mb-2">{{ item.specifications or 'No public notes.' }}</p>
+                <a href="{{ url_for('found_detail', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">Verify &amp; Claim Item</a>
+            </div>
+        {% else %}
+            <div class="card-clean p-4 text-muted">No matching found items.</div>
+        {% endfor %}
+    </div>
+
+    <div class="col-md-6">
+        <h4 class="text-nust fw-bold mb-3">Lost Items ({{ lost_items|length }})</h4>
+        {% for item in lost_items %}
+            <div class="card-clean p-3 mb-3">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">{{ item.item_name }} <small class="text-muted">({{ item.brand }} {{ item.model }})</small></h5>
+                    <span class="badge bg-secondary">{{ item.status }}</span>
+                </div>
+                <p class="small text-muted mb-2">{{ item.report_code }} &bull; {{ item.category }} &bull; Lost near {{ item.location }} on {{ item.date_lost }}</p>
+                <p class="mb-0">{{ item.specifications or 'No additional details.' }}</p>
+            </div>
+        {% else %}
+            <div class="card-clean p-4 text-muted">No matching lost items.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

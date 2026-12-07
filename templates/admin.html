@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="text-nust fw-bold mb-3">NUST Campus Security &amp; Admin Control Panel</h3>
+
+<div class="card-clean p-4 mb-4">
+    <h5 class="text-nust fw-bold mb-3">Pending &amp; Recent Ownership Claims</h5>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Claim</th>
+                    <th>Claimant</th>
+                    <th>Found Item</th>
+                    <th>Photo Evidence</th>
+                    <th>Secret Mark vs. Answer</th>
+                    <th>System Note</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in claims %}
+                <tr>
+                    <td>#{{ c.id }}</td>
+                    <td>{{ c.claimant.full_name }}<br><small class="text-muted">{{ c.claimant.reg_number }}</small></td>
+                    <td>{{ c.found_item.report_code }} ({{ c.found_item.item_name }})</td>
+                    <td>
+                        {% if c.found_item.image_filename %}
+                            <a href="{{ url_for('static', filename='uploads/' + c.found_item.image_filename) }}" target="_blank" class="btn btn-sm btn-outline-primary">View Photo</a>
+                        {% else %}
+                            <span class="text-muted small">No photo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="text-danger small fw-bold">Actual: {{ c.found_item.identification_marks }}</div>
+                        <div class="text-primary small fw-bold">Claimant: {{ c.provided_marks }}</div>
+                    </td>
+                    <td><small>{{ c.admin_notes }}</small></td>
+                    <td>
+                        {% if c.status == 'PENDING' %}
+                            <form method="POST" action="{{ url_for('review_claim', claim_id=c.id, action='approve') }}" class="d-inline">
+                                <button class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('review_claim', claim_id=c.id, action='reject') }}" class="d-inline">
+                                <button class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ c.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-muted">No claims submitted yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card-clean p-4 mb-4">
+    <h5 class="text-nust fw-bold mb-3">Official Property Recovery Log ({{ recoveries|length }})</h5>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Pass Code</th>
+                    <th>Item</th>
+                    <th>Owner</th>
+                    <th>Location</th>
+                    <th>Date Released</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in recoveries %}
+                <tr>
+                    <td class="fw-bold text-primary">{{ r.pass_code }}</td>
+                    <td>{{ r.found_item.report_code }} &mdash; {{ r.found_item.item_name }}</td>
+                    <td>{{ r.claimant.full_name }} ({{ r.claimant.reg_number }})</td>
+                    <td>{{ r.handover_location }}</td>
+                    <td>{{ r.released_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><a href="{{ url_for('collection_pass', recovery_id=r.id) }}" class="btn btn-sm btn-outline-primary">Open Pass</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-muted">No items officially released yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card-clean p-3">
+            <h5 class="text-nust fw-bold">Manage Found Reports ({{ found_items|length }})</h5>
+            <ul class="list-group list-group-flush">
+                {% for i in found_items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ i.report_code }} - {{ i.item_name }} <span class="badge bg-info text-dark">{{ i.status }}</span></span>
+                        <form method="POST" action="{{ url_for('delete_report', item_type='found', item_id=i.id) }}" onsubmit="return confirm('Delete {{ i.report_code }} permanently?');">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-clean p-3">
+            <h5 class="text-nust fw-bold">Manage Lost Reports ({{ lost_items|length }})</h5>
+            <ul class="list-group list-group-flush">
+                {% for i in lost_items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ i.report_code }} - {{ i.item_name }} <span class="badge bg-primary">{{ i.status }}</span></span>
+                        <form method="POST" action="{{ url_for('delete_report', item_type='lost', item_id=i.id) }}" onsubmit="return confirm('Delete {{ i.report_code }} permanently?');">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

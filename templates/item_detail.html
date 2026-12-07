@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-clean p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="text-nust fw-bold mb-0">{{ item.item_name }} ({{ item.report_code }})</h3>
+                <span class="badge bg-primary fs-6">{{ item.status }}</span>
+            </div>
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item"><strong>Category:</strong> {{ item.category }}</li>
+                <li class="list-group-item"><strong>Brand / Model:</strong> {{ item.brand }} / {{ item.model }}</li>
+                <li class="list-group-item"><strong>Colour:</strong> {{ item.colour }}</li>
+                <li class="list-group-item"><strong>Location Found:</strong> {{ item.location }}</li>
+                <li class="list-group-item"><strong>Date Found:</strong> {{ item.date_found }}</li>
+                <li class="list-group-item"><strong>Custody:</strong> {{ item.custody }}</li>
+                <li class="list-group-item"><strong>Public Description:</strong> {{ item.specifications }}</li>
+            </ul>
+
+            <div class="alert alert-info">
+                <strong>Ownership Security Check:</strong> Hidden identification marks and photos are withheld from public view. Provide the secret identifying mark or serial number below to submit a claim.
+            </div>
+
+            {% if existing_claim %}
+                <div class="alert alert-warning fw-semibold">
+                    You already have an active claim (#{{ existing_claim.id }} &mdash; {{ existing_claim.status }}) on this item. Check your dashboard for updates.
+                </div>
+            {% elif item.status in ['FOUND', 'POSSIBLE MATCH'] %}
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Enter Hidden Identification Mark / Serial Number</label>
+                        <input type="text" name="provided_marks" class="form-control" placeholder="Must match what is on the item" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Additional Proof of Ownership</label>
+                        <textarea name="additional_proof" class="form-control" rows="2" placeholder="Describe wallpaper, contents, or purchase details"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-nust">Submit Ownership Claim</button>
+                </form>
+            {% else %}
+                <p class="text-muted fw-bold">This item is currently {{ item.status }} and cannot accept new claims.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

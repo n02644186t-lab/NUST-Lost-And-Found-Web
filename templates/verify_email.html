@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card-clean p-4 text-center">
+            <h3 class="text-nust fw-bold mb-2">Verify Your NUST Email</h3>
+            <p class="text-muted small mb-4">
+                We sent a 6-digit verification code to <strong>{{ user.email }}</strong>. Check your NUST webmail inbox (or your VS Code terminal during local testing) and enter the code below.
+            </p>
+            <form method="POST">
+                <div class="mb-3">
+                    <input type="text" name="otp_code" maxlength="6" class="form-control form-control-lg text-center fw-bold tracking-widest" placeholder="000000" required>
+                </div>
+                <button type="submit" class="btn btn-nust w-100 mb-3">Verify &amp; Activate Account</button>
+            </form>
+            <form method="POST" action="{{ url_for('resend_otp', user_id=user.id) }}">
+                <button type="submit" class="btn btn-link btn-sm text-decoration-none">Didn't receive the code? Resend OTP</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

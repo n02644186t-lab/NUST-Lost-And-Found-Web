@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-clean p-4">
+            <h3 class="text-nust fw-bold mb-3">Report a Lost Item</h3>
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select" required>
+                            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Item Name</label>
+                        <input type="text" name="item_name" class="form-control" placeholder="e.g., Laptop, Student ID, Wallet" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Brand</label>
+                        <input type="text" name="brand" class="form-control" placeholder="e.g., HP, Samsung">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Model</label>
+                        <input type="text" name="model" class="form-control" placeholder="e.g., EliteBook 840">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Colour</label>
+                        <input type="text" name="colour" class="form-control" placeholder="e.g., Silver, Black">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Last Seen Location</label>
+                        <select name="location" class="form-select" required>
+                            {% for loc in locations %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Date Lost</label>
+                        <input type="date" name="date_lost" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">General Specifications</label>
+                    <textarea name="specifications" class="form-control" rows="2" placeholder="Describe size, case, or general look"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-primary">Private Identification Marks (Used to prove ownership)</label>
+                    <input type="text" name="identification_marks" class="form-control" placeholder="e.g., Serial number, lock-screen text, scratch on bottom left" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Upload Photo (Optional)</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-nust px-4">Submit Lost Report</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

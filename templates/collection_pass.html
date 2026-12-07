@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card-clean p-5 border-2 border-primary">
+            <div class="text-center border-bottom pb-3 mb-4">
+                <h4 class="text-nust fw-bold mb-1">NATIONAL UNIVERSITY OF SCIENCE AND TECHNOLOGY</h4>
+                <p class="text-muted mb-2">Campus Security &amp; Safety Department &mdash; Official Property Release Pass</p>
+                <span class="badge bg-primary fs-5 px-3 py-2">{{ record.pass_code }}</span>
+            </div>
+
+            <table class="table table-bordered mb-4">
+                <tr>
+                    <th class="bg-light w-40">Verified Owner</th>
+                    <td>{{ record.claimant.full_name }} ({{ record.claimant.reg_number }})</td>
+                </tr>
+                <tr>
+                    <th class="bg-light">Department / Contact</th>
+                    <td>{{ record.claimant.department }} &bull; {{ record.claimant.phone }}</td>
+                </tr>
+                <tr>
+                    <th class="bg-light">Recovered Item</th>
+                    <td>{{ record.found_item.item_name }} ({{ record.found_item.report_code }}) &mdash; {{ record.found_item.brand }} {{ record.found_item.model }}</td>
+                </tr>
+                <tr>
+                    <th class="bg-light">Collection Point</th>
+                    <td class="fw-bold text-primary">{{ record.handover_location }}</td>
+                </tr>
+                <tr>
+                    <th class="bg-light">Approved By Officer</th>
+                    <td>{{ record.approved_by.full_name }} ({{ record.approved_by.reg_number }})</td>
+                </tr>
+                <tr>
+                    <th class="bg-light">Date &amp; Time Issued</th>
+                    <td>{{ record.released_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+                </tr>
+            </table>
+
+            <div class="alert alert-light border small text-muted">
+                <strong>Instructions:</strong> Present this pass (printed or on your phone screen) along with your physical NUST Student/Staff ID card at the collection point listed above to sign for your property.
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                <button onclick="window.print()" class="btn btn-nust">Print Collection Pass</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

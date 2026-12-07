@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="text-nust fw-bold mb-3">Welcome, {{ current_user.full_name }}</h3>
+
+<div class="card-clean p-4 mb-4">
+    <h5 class="text-nust fw-bold mb-3">Match &amp; Claim Notifications</h5>
+    {% for n in notifications %}
+        <div class="alert alert-primary d-flex justify-content-between align-items-center py-2 mb-2">
+            <span>{{ n.message }}</span>
+            {% if n.link_url %}
+                <a href="{{ n.link_url }}" class="btn btn-sm btn-nust ms-3 text-nowrap">{{ n.link_label or 'Open' }}</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">No notifications yet.</p>
+    {% endfor %}
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card-clean p-3 h-100">
+            <h5 class="text-nust fw-bold">My Lost Reports ({{ my_lost|length }})</h5>
+            {% for item in my_lost %}
+                <div class="border-bottom py-2">
+                    <strong>{{ item.report_code }}: {{ item.item_name }}</strong>
+                    <div><span class="badge bg-primary">{{ item.status }}</span></div>
+                </div>
+            {% else %}
+                <p class="text-muted small">None reported.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-clean p-3 h-100">
+            <h5 class="text-nust fw-bold">My Found Reports ({{ my_found|length }})</h5>
+            {% for item in my_found %}
+                <div class="border-bottom py-2">
+                    <strong>{{ item.report_code }}: {{ item.item_name }}</strong>
+                    <div><span class="badge bg-info text-dark">{{ item.status }}</span></div>
+                </div>
+            {% else %}
+                <p class="text-muted small">None reported.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-clean p-3 h-100">
+            <h5 class="text-nust fw-bold">My Claims ({{ my_claims|length }})</h5>
+            {% for c in my_claims %}
+                <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>Claim #{{ c.id }} &rarr; {{ c.found_item.report_code }}</strong>
+                        <div><span class="badge bg-secondary">{{ c.status }}</span></div>
+                    </div>
+                    {% if c.status == 'APPROVED' and c.recovery_record %}
+                        <a href="{{ url_for('collection_pass', recovery_id=c.recovery_record.id) }}" class="btn btn-sm btn-success">Pass</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-muted small">No claims submitted.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

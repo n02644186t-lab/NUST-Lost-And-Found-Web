@@ -1,0 +1,45 @@
+:root {
+    --nust-navy: #003366;
+    --nust-blue: #0d6efd;
+    --nust-light-blue: #eef5fc;
+    --pure-white: #ffffff;
+}
+
+body {
+    background-color: var(--nust-light-blue);
+    color: #1e293b;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.navbar-nust {
+    background-color: var(--nust-navy);
+    box-shadow: 0 2px 10px rgba(0, 51, 102, 0.15);
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #003366 0%, #0d6efd 100%);
+    color: var(--pure-white);
+    border-radius: 12px;
+}
+
+.card-clean {
+    background-color: var(--pure-white);
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.05);
+}
+
+.btn-nust {
+    background-color: var(--nust-navy);
+    color: var(--pure-white);
+    border: none;
+}
+
+.btn-nust:hover {
+    background-color: #002244;
+    color: var(--pure-white);
+}
+
+.text-nust {
+    color: var(--nust-navy);
+}
