@@ -52,7 +52,7 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-bold text-primary" id="idNumberLabel">Student Registration Number</label>
-                        <input type="text" id="idRegNumber" class="form-control" placeholder="e.g., N02644186T">
+                        <input type="text" id="idRegNumber" class="form-control" placeholder="e.g., N02000000X">
                         <div class="form-text">Kept confidential and used only for matching &amp; ownership verification.</div>
                     </div>
                 </div>
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ? 'Student Registration Number (Required for Student ID)'
             : 'Document / ID Number';
         idRegNumber.placeholder = isStudentId
-            ? 'e.g., N02644186T'
+            ? 'e.g., N02000000X'
             : 'Enter National ID, Licence, or Passport number';
         idRegNumber.required = true;
     }
