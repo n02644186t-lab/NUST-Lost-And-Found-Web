@@ -2,9 +2,9 @@ import random
 import os
 import re
 import uuid
-import smtplib
-import threading
-from email.message import EmailMessage
+import json
+import urllib.request
+import urllib.error
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, abort
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
@@ -13,17 +13,15 @@ from models import db, User, LostItem, FoundItem, Claim, RecoveryRecord, Notific
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'nust-bulawayo-lost-found-secret-2026'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///nust_lost_found.db'
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(BASE_DIR, 'instance', 'nust_lost_found.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads')
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-# --- OPTIONAL SMTP EMAIL CONFIGURATION ---
-# To send real emails, set your Gmail/SMTP credentials here (use a Gmail App Password):
-SMTP_SERVER = 'smtp.gmail.com'
-SMTP_PORT = 587
-SMTP_USER = os.environ.get('NUST_SMTP_USER', '')        # e.g., 'nustlostfound@gmail.com'
-SMTP_PASSWORD = os.environ.get('NUST_SMTP_PASS', '')    # 16-character App Password
+# --- BREVO TRANSACTIONAL EMAIL CONFIGURATION ---
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
+SENDER_EMAIL = os.environ.get('NUST_SENDER_EMAIL', '')
 
 db.init_app(app)
 login_manager = LoginManager(app)
@@ -55,24 +53,35 @@ def admin_required(f):
 # ---------------- EMAIL HELPER (NON-BLOCKING) ----------------
 
 def _send_email_worker(to_email: str, subject: str, body: str):
-    if not SMTP_USER or not SMTP_PASSWORD:
+    if not BREVO_API_KEY or not SENDER_EMAIL:
         print(f"\n[EMAIL SIMULATION -> {to_email}] Subject: {subject}\n{body}\n")
         return
+    payload = {
+        "sender": {"name": "NUST Lost & Found", "email": SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": subject,
+        "textContent": body
+    }
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "accept": "application/json",
+            "api-key": BREVO_API_KEY,
+            "content-type": "application/json"
+        },
+        method="POST"
+    )
     try:
-        msg = EmailMessage()
-        msg['Subject'] = subject
-        msg['From'] = f"NUST Lost & Found <{SMTP_USER}>"
-        msg['To'] = to_email
-        msg.set_content(body)
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(msg)
+        with urllib.request.urlopen(req, timeout=15) as response:
+            print(f"[BREVO SUCCESS] Email accepted for {to_email}. HTTP status: {response.status}")
+    except urllib.error.HTTPError as exc:
+        print(f"[BREVO ERROR {exc.code}] {exc.read().decode('utf-8', errors='replace')}")
     except Exception as exc:
-        print(f"[SMTP ERROR] Failed to send email to {to_email}: {exc}")
+        print(f"[EMAIL ERROR] Failed to send to {to_email}: {exc}")
 
 def send_email_alert(to_email: str, subject: str, body: str):
-    threading.Thread(target=_send_email_worker, args=(to_email, subject, body), daemon=True).start()
+    _send_email_worker(to_email, subject, body)
 
 # ---------------- VALIDATION & MATCHING ENGINE ----------------
 
