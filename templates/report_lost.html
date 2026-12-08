@@ -8,32 +8,58 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Category</label>
-                        <select name="category" class="form-select" required>
+                        <select name="category" id="categorySelect" class="form-select" required>
                             {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-6 mb-3">
+
+                    <div class="col-md-6 mb-3" id="standardItemGroup">
                         <label class="form-label">Item Name</label>
-                        <input type="text" name="item_name" class="form-control" placeholder="e.g., Laptop, Student ID, Wallet" required>
+                        <input type="text" name="item_name" id="standardItemName" class="form-control" placeholder="e.g., Laptop, Wallet, Backpack" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3 d-none" id="idDocTypeGroup">
+                        <label class="form-label">Document Type</label>
+                        <select id="idDocType" class="form-select">
+                            <option value="NUST Student ID">NUST Student ID</option>
+                            <option value="National ID">National ID</option>
+                            <option value="Driver's Licence">Driver's Licence</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Other Official ID">Other Official ID</option>
+                        </select>
                     </div>
                 </div>
-                <div class="row">
+
+                <div class="row" id="gadgetFieldsGroup">
                     <div class="col-md-4 mb-3">
                         <label class="form-label">Brand</label>
-                        <input type="text" name="brand" class="form-control" placeholder="e.g., HP, Samsung">
+                        <input type="text" name="brand" id="standardBrand" class="form-control" placeholder="e.g., HP, Samsung">
                     </div>
                     <div class="col-md-4 mb-3">
                         <label class="form-label">Model</label>
-                        <input type="text" name="model" class="form-control" placeholder="e.g., EliteBook 840">
+                        <input type="text" name="model" id="standardModel" class="form-control" placeholder="e.g., EliteBook 840">
                     </div>
                     <div class="col-md-4 mb-3">
                         <label class="form-label">Colour</label>
-                        <input type="text" name="colour" class="form-control" placeholder="e.g., Silver, Black">
+                        <input type="text" name="colour" id="standardColour" class="form-control" placeholder="e.g., Silver, Black">
                     </div>
                 </div>
+
+                <div class="row d-none" id="idFieldsGroup">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Full Name on Document</label>
+                        <input type="text" id="idFullName" class="form-control" placeholder="Exact full name printed on the ID">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-primary" id="idNumberLabel">Student Registration Number</label>
+                        <input type="text" id="idRegNumber" class="form-control" placeholder="e.g., N02644186T">
+                        <div class="form-text">Kept confidential and used only for matching &amp; ownership verification.</div>
+                    </div>
+                </div>
+
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Last Seen Location</label>
+                        <label class="form-label">Last Known Location</label>
                         <select name="location" class="form-select" required>
                             {% for loc in locations %}<option value="{{ loc }}">{{ loc }}</option>{% endfor %}
                         </select>
@@ -43,21 +69,116 @@
                         <input type="date" name="date_lost" class="form-control" required>
                     </div>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">General Specifications</label>
-                    <textarea name="specifications" class="form-control" rows="2" placeholder="Describe size, case, or general look"></textarea>
+                    <label class="form-label" id="specsLabel">General Specifications</label>
+                    <textarea name="specifications" id="specsInput" class="form-control" rows="2" placeholder="Describe size, case, or general look"></textarea>
                 </div>
-                <div class="mb-3">
+
+                <div class="mb-3" id="standardMarksGroup">
                     <label class="form-label fw-bold text-primary">Private Identification Marks (Used to prove ownership)</label>
-                    <input type="text" name="identification_marks" class="form-control" placeholder="e.g., Serial number, lock-screen text, scratch on bottom left" required>
+                    <input type="text" name="identification_marks" id="standardMarks" class="form-control" placeholder="e.g., Serial number, lock-screen text, scratch on bottom left" required>
                 </div>
-                <div class="mb-3">
+
+                <div class="mb-3" id="photoUploadGroup">
                     <label class="form-label">Upload Photo (Optional)</label>
                     <input type="file" name="image" class="form-control" accept="image/*">
                 </div>
+
                 <button type="submit" class="btn btn-nust px-4">Submit Lost Report</button>
             </form>
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categorySelect = document.getElementById('categorySelect');
+    const standardItemGroup = document.getElementById('standardItemGroup');
+    const standardItemName = document.getElementById('standardItemName');
+    const idDocTypeGroup = document.getElementById('idDocTypeGroup');
+    const idDocType = document.getElementById('idDocType');
+
+    const gadgetFieldsGroup = document.getElementById('gadgetFieldsGroup');
+    const standardBrand = document.getElementById('standardBrand');
+    const standardModel = document.getElementById('standardModel');
+    const standardColour = document.getElementById('standardColour');
+
+    const idFieldsGroup = document.getElementById('idFieldsGroup');
+    const idFullName = document.getElementById('idFullName');
+    const idRegNumber = document.getElementById('idRegNumber');
+    const idNumberLabel = document.getElementById('idNumberLabel');
+
+    const standardMarksGroup = document.getElementById('standardMarksGroup');
+    const standardMarks = document.getElementById('standardMarks');
+    const specsLabel = document.getElementById('specsLabel');
+    const specsInput = document.getElementById('specsInput');
+
+    function syncIdNumberRequirement() {
+        if (categorySelect.value !== 'Student/Staff ID Card') return;
+        const isStudentId = idDocType.value === 'NUST Student ID';
+        idNumberLabel.textContent = isStudentId
+            ? 'Student Registration Number (Required for Student ID)'
+            : 'Document / ID Number';
+        idRegNumber.placeholder = isStudentId
+            ? 'e.g., N02644186T'
+            : 'Enter National ID, Licence, or Passport number';
+        idRegNumber.required = true;
+    }
+
+    function toggleFormMode() {
+        const isIdCard = categorySelect.value === 'Student/Staff ID Card';
+
+        standardItemGroup.classList.toggle('d-none', isIdCard);
+        idDocTypeGroup.classList.toggle('d-none', !isIdCard);
+        gadgetFieldsGroup.classList.toggle('d-none', isIdCard);
+        idFieldsGroup.classList.toggle('d-none', !isIdCard);
+        standardMarksGroup.classList.toggle('d-none', isIdCard);
+
+        if (isIdCard) {
+            standardItemName.name = '';
+            standardItemName.required = false;
+            idDocType.name = 'item_name';
+
+            standardBrand.name = '';
+            idFullName.name = 'brand';
+            idFullName.required = true;
+
+            standardModel.value = 'N/A';
+            standardColour.value = 'N/A';
+
+            standardMarks.name = '';
+            standardMarks.required = false;
+            idRegNumber.name = 'identification_marks';
+
+            specsLabel.textContent = 'Additional Information (Optional)';
+            specsInput.placeholder = 'e.g., Card holder colour, lanyard attached, or faculty details (do not include sensitive numbers here)';
+            syncIdNumberRequirement();
+        } else {
+            idDocType.name = '';
+            standardItemName.name = 'item_name';
+            standardItemName.required = true;
+
+            idFullName.name = '';
+            idFullName.required = false;
+            standardBrand.name = 'brand';
+
+            if (standardModel.value === 'N/A') standardModel.value = '';
+            if (standardColour.value === 'N/A') standardColour.value = '';
+
+            idRegNumber.name = '';
+            idRegNumber.required = false;
+            standardMarks.name = 'identification_marks';
+            standardMarks.required = true;
+
+            specsLabel.textContent = 'General Specifications';
+            specsInput.placeholder = 'Describe size, case, or general look';
+        }
+    }
+
+    categorySelect.addEventListener('change', toggleFormMode);
+    idDocType.addEventListener('change', syncIdNumberRequirement);
+    toggleFormMode();
+});
+</script>
 {% endblock %}

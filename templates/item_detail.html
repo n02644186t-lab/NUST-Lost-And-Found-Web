@@ -7,19 +7,36 @@
                 <h3 class="text-nust fw-bold mb-0">{{ item.item_name }} ({{ item.report_code }})</h3>
                 <span class="badge bg-primary fs-6">{{ item.status }}</span>
             </div>
-            <ul class="list-group list-group-flush mb-4">
-                <li class="list-group-item"><strong>Category:</strong> {{ item.category }}</li>
-                <li class="list-group-item"><strong>Brand / Model:</strong> {{ item.brand }} / {{ item.model }}</li>
-                <li class="list-group-item"><strong>Colour:</strong> {{ item.colour }}</li>
-                <li class="list-group-item"><strong>Location Found:</strong> {{ item.location }}</li>
-                <li class="list-group-item"><strong>Date Found:</strong> {{ item.date_found }}</li>
-                <li class="list-group-item"><strong>Custody:</strong> {{ item.custody }}</li>
-                <li class="list-group-item"><strong>Public Description:</strong> {{ item.specifications }}</li>
-            </ul>
 
-            <div class="alert alert-info">
-                <strong>Ownership Security Check:</strong> Hidden identification marks and photos are withheld from public view. Provide the secret identifying mark or serial number below to submit a claim.
-            </div>
+            {% if item.category == 'Student/Staff ID Card' %}
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item"><strong>Category:</strong> {{ item.category }}</li>
+                    <li class="list-group-item"><strong>Document Type:</strong> {{ item.item_name }}</li>
+                    <li class="list-group-item"><strong>Holder Name &amp; ID Number:</strong> <span class="text-muted">Withheld to prevent unauthorized claims</span></li>
+                    <li class="list-group-item"><strong>Location Found:</strong> {{ item.location }}</li>
+                    <li class="list-group-item"><strong>Date Found:</strong> {{ item.date_found }}</li>
+                    <li class="list-group-item"><strong>Custody:</strong> {{ item.custody }}</li>
+                    <li class="list-group-item"><strong>Public Note:</strong> {{ item.specifications or 'Protected ID document.' }}</li>
+                </ul>
+
+                <div class="alert alert-warning">
+                    <strong>ID Protection &amp; Ownership Verification Policy:</strong> Photographs, full names, and ID numbers are never shown publicly. Knowing a student's name alone is not sufficient to claim an ID—you must provide your exact Registration / Document Number and additional personal verification details below, and present physical identification upon collection.
+                </div>
+            {% else %}
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item"><strong>Category:</strong> {{ item.category }}</li>
+                    <li class="list-group-item"><strong>Brand / Model:</strong> {{ item.brand }} / {{ item.model }}</li>
+                    <li class="list-group-item"><strong>Colour:</strong> {{ item.colour }}</li>
+                    <li class="list-group-item"><strong>Location Found:</strong> {{ item.location }}</li>
+                    <li class="list-group-item"><strong>Date Found:</strong> {{ item.date_found }}</li>
+                    <li class="list-group-item"><strong>Custody:</strong> {{ item.custody }}</li>
+                    <li class="list-group-item"><strong>Public Description:</strong> {{ item.specifications }}</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <strong>Ownership Security Check:</strong> Hidden identification marks and photos are withheld from public view. Provide the secret identifying mark or serial number below to submit a claim.
+                </div>
+            {% endif %}
 
             {% if existing_claim %}
                 <div class="alert alert-warning fw-semibold">
@@ -27,14 +44,25 @@
                 </div>
             {% elif item.status in ['FOUND', 'POSSIBLE MATCH'] %}
                 <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Enter Hidden Identification Mark / Serial Number</label>
-                        <input type="text" name="provided_marks" class="form-control" placeholder="Must match what is on the item" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Additional Proof of Ownership</label>
-                        <textarea name="additional_proof" class="form-control" rows="2" placeholder="Describe wallpaper, contents, or purchase details"></textarea>
-                    </div>
+                    {% if item.category == 'Student/Staff ID Card' %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Full Name &amp; Registration / ID Number on Document</label>
+                            <input type="text" name="provided_marks" class="form-control" placeholder="e.g., Steve Bhera - N02644186T" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Secondary Ownership Verification (Required)</label>
+                            <textarea name="additional_proof" class="form-control" rows="2" placeholder="Provide your Faculty/Department, Date of Birth, or distinctive condition/pouch details to prove ownership" required></textarea>
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Enter Hidden Identification Mark / Serial Number</label>
+                            <input type="text" name="provided_marks" class="form-control" placeholder="Must match what is on the item" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Additional Proof of Ownership</label>
+                            <textarea name="additional_proof" class="form-control" rows="2" placeholder="Describe wallpaper, contents, or purchase details"></textarea>
+                        </div>
+                    {% endif %}
                     <button type="submit" class="btn btn-nust">Submit Ownership Claim</button>
                 </form>
             {% else %}

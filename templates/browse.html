@@ -34,11 +34,22 @@
         {% for item in found_items %}
             <div class="card-clean p-3 mb-3">
                 <div class="d-flex justify-content-between">
-                    <h5 class="mb-1">{{ item.item_name }} <small class="text-muted">({{ item.brand }} {{ item.model }})</small></h5>
+                    <h5 class="mb-1">
+                        {{ item.item_name }}
+                        {% if item.category == 'Student/Staff ID Card' %}
+                            <small class="text-muted">(Holder details protected)</small>
+                        {% else %}
+                            <small class="text-muted">({{ item.brand }} {{ item.model }})</small>
+                        {% endif %}
+                    </h5>
                     <span class="badge bg-primary">{{ item.status }}</span>
                 </div>
                 <p class="small text-muted mb-2">{{ item.report_code }} &bull; {{ item.category }} &bull; Found at {{ item.location }} on {{ item.date_found }}</p>
-                <p class="mb-2">{{ item.specifications or 'No public notes.' }}</p>
+                {% if item.category == 'Student/Staff ID Card' %}
+                    <p class="small text-secondary mb-2">Personal details, ID numbers, and photographs are hidden for privacy. Verify ownership to claim.</p>
+                {% else %}
+                    <p class="mb-2">{{ item.specifications or 'No public notes.' }}</p>
+                {% endif %}
                 <a href="{{ url_for('found_detail', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">Verify &amp; Claim Item</a>
             </div>
         {% else %}
@@ -51,11 +62,22 @@
         {% for item in lost_items %}
             <div class="card-clean p-3 mb-3">
                 <div class="d-flex justify-content-between">
-                    <h5 class="mb-1">{{ item.item_name }} <small class="text-muted">({{ item.brand }} {{ item.model }})</small></h5>
+                    <h5 class="mb-1">
+                        {{ item.item_name }}
+                        {% if item.category == 'Student/Staff ID Card' %}
+                            <small class="text-muted">(Holder details protected)</small>
+                        {% else %}
+                            <small class="text-muted">({{ item.brand }} {{ item.model }})</small>
+                        {% endif %}
+                    </h5>
                     <span class="badge bg-secondary">{{ item.status }}</span>
                 </div>
                 <p class="small text-muted mb-2">{{ item.report_code }} &bull; {{ item.category }} &bull; Lost near {{ item.location }} on {{ item.date_lost }}</p>
-                <p class="mb-0">{{ item.specifications or 'No additional details.' }}</p>
+                {% if item.category == 'Student/Staff ID Card' %}
+                    <p class="small text-secondary mb-0">Personal identification details are withheld to protect student privacy.</p>
+                {% else %}
+                    <p class="mb-0">{{ item.specifications or 'No additional details.' }}</p>
+                {% endif %}
             </div>
         {% else %}
             <div class="card-clean p-4 text-muted">No matching lost items.</div>

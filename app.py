@@ -103,6 +103,25 @@ def is_valid_nust_account(reg_number: str, email: str, role: str) -> tuple[bool,
     return True, ""
 
 def calculate_match_score(lost: LostItem, found: FoundItem) -> int:
+    if lost.category == 'Student/Staff ID Card' or found.category == 'Student/Staff ID Card':
+        if lost.category != found.category:
+            return 0
+        # Compare Document Type (stored in item_name)
+        if is_missing(lost.item_name) or is_missing(found.item_name):
+            return 0
+        if lost.item_name.strip().lower() != found.item_name.strip().lower():
+            return 0
+
+        # Highest priority: exact match on Student Reg / Document Number (stored in identification_marks)
+        if not is_missing(lost.identification_marks) and not is_missing(found.identification_marks):
+            return 100 if lost.identification_marks.strip().lower() == found.identification_marks.strip().lower() else 0
+
+        # Fallback when finder omitted ID number: compare Full Name on Document (stored in brand)
+        if not is_missing(lost.brand) and not is_missing(found.brand):
+            if lost.brand.strip().lower() == found.brand.strip().lower():
+                return 80
+        return 0
+
     score = 0
     available = 0
 
@@ -415,10 +434,25 @@ def found_detail(item_id):
         provided_marks = request.form['provided_marks'].strip()
         additional_proof = request.form.get('additional_proof', '').strip()
 
-        auto_verified = (
-            not is_missing(item.identification_marks) and
-            provided_marks.lower() == item.identification_marks.lower()
-        )
+        if item.category == 'Student/Staff ID Card':
+            if len(additional_proof) < 5:
+                flash('To protect ID holders, you must provide secondary ownership details (e.g., Department, Date of Birth, or card details) in addition to your name/ID number.', 'danger')
+                return redirect(url_for('found_detail', item_id=item.id))
+            id_num_matched = (
+                not is_missing(item.identification_marks) and
+                item.identification_marks.lower() in provided_marks.lower()
+            )
+            admin_note = (
+                'ID number matched; verify secondary details & physical ID at handover.'
+                if id_num_matched
+                else 'ID claim requires manual Security Admin verification (do not approve on name alone).'
+            )
+        else:
+            auto_verified = (
+                not is_missing(item.identification_marks) and
+                provided_marks.lower() == item.identification_marks.lower()
+            )
+            admin_note = 'Exact ID mark match detected by system.' if auto_verified else 'Requires manual verification by Security Admin.'
 
         claim = Claim(
             found_item_id=item.id,
@@ -426,7 +460,7 @@ def found_detail(item_id):
             provided_marks=provided_marks,
             additional_proof=additional_proof,
             status='PENDING',
-            admin_notes='Exact ID mark match detected by system.' if auto_verified else 'Requires manual verification by Security Admin.'
+            admin_notes=admin_note
         )
         item.status = 'UNDER CLAIM'
         db.session.add(claim)
